@@ -533,6 +533,28 @@ a {
   background: var(--ui-surface-2);
 }
 
+.lrow-add {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--ui-text-3);
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+
+.lrow:hover .lrow-add {
+  opacity: 1;
+}
+
+.lrow-add:hover {
+  background: var(--ui-surface-3);
+  color: var(--ui-text);
+}
+
 .chev {
   flex: none;
   width: 14px;

@@ -17,6 +17,7 @@ import {
 } from "./icons";
 import { GanttChart, type GanttChartTask } from "./GanttChart";
 import { NewTaskModal } from "./NewTaskModal";
+import { NewSubtaskModal } from "./NewSubtaskModal";
 import { ImportJiraModal } from "./ImportJiraModal";
 import { EditItemModal } from "./EditItemModal";
 import { BoardSwitcher } from "./BoardSwitcher";
@@ -70,6 +71,7 @@ export function DesktopBoard({
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<GanttChartTask | null>(null);
+  const [addingSubtaskTo, setAddingSubtaskTo] = useState<{ id: string; name: string } | null>(null);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const zoomIndex = ZOOM_LEVELS.findIndex((z) => z.name === viewMode);
   const [draftFilters, setDraftFilters] = useState<FilterState>(filters);
@@ -437,6 +439,18 @@ export function DesktopBoard({
                       <CheckCircleIcon size={12} />
                     </span>
                   )}
+                  {isTask && (
+                    <button
+                      className="lrow-add"
+                      title="Add subtask"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAddingSubtaskTo({ id: r.taskId, name: r.name });
+                      }}
+                    >
+                      <PlusIcon size={12} />
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -458,6 +472,15 @@ export function DesktopBoard({
       </div>
       <NewTaskModal opened={modalOpen} boardId={currentBoardId} owners={owners} onClose={() => setModalOpen(false)} />
       <ImportJiraModal opened={importOpen} boardId={currentBoardId} onClose={() => setImportOpen(false)} />
+      {addingSubtaskTo && (
+        <NewSubtaskModal
+          key={addingSubtaskTo.id}
+          taskId={addingSubtaskTo.id}
+          taskName={addingSubtaskTo.name}
+          owners={owners}
+          onClose={() => setAddingSubtaskTo(null)}
+        />
+      )}
       {editingItem && (
         <EditItemModal key={editingItem.id} item={editingItem} owners={owners} onClose={() => setEditingItem(null)} />
       )}

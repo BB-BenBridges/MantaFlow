@@ -42,6 +42,42 @@ export async function createTask(input: CreateTaskInput) {
   revalidatePath("/");
 }
 
+export interface CreateSubtaskInput {
+  taskId: string;
+  name: string;
+  description?: string;
+  person?: string;
+  start: string; // YYYY-MM-DD
+  end: string; // YYYY-MM-DD
+}
+
+export async function createSubtask(input: CreateSubtaskInput) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const name = input.name.trim();
+  if (!name) throw new Error("Subtask name is required");
+
+  const person = input.person?.trim() || null;
+  const count = await prisma.subtask.count({ where: { taskId: input.taskId } });
+
+  await prisma.subtask.create({
+    data: {
+      name,
+      description: input.description?.trim() || null,
+      person,
+      initials: initialsOf(person || name),
+      status: "todo",
+      order: count,
+      taskId: input.taskId,
+      start: new Date(`${input.start}T00:00:00`),
+      end: new Date(`${input.end}T00:00:00`),
+    },
+  });
+
+  revalidatePath("/");
+}
+
 export interface CreateBoardResult {
   id: string;
 }

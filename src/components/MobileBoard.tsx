@@ -5,6 +5,7 @@ import { useMantineColorScheme } from "@mantine/core";
 import { UserButton } from "@clerk/nextjs";
 import { LogoMark, ChevronIcon, SunMoonIcon, PlusIcon, MinusIcon, UploadIcon, CheckCircleIcon } from "./icons";
 import { NewTaskModal } from "./NewTaskModal";
+import { NewSubtaskModal } from "./NewSubtaskModal";
 import { ImportJiraModal } from "./ImportJiraModal";
 import { BoardSwitcher } from "./BoardSwitcher";
 import { fmtRange, ms, pct } from "@/lib/gantt-logic";
@@ -31,6 +32,7 @@ export function MobileBoard({
   const { toggleColorScheme } = useMantineColorScheme();
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [addingSubtaskTo, setAddingSubtaskTo] = useState<{ id: string; name: string } | null>(null);
   const zoomIndex = ZOOM_LEVELS.findIndex((z) => z.name === viewMode);
 
   return (
@@ -144,6 +146,19 @@ export function MobileBoard({
                   <span style={{ font: "500 10px var(--font-jetbrains), monospace", color: "var(--ui-text-3)" }}>
                     {fmtRange(r.start, r.end).replace(" – ", "–")}
                   </span>
+                  {isTask && (
+                    <button
+                      className="iconbtn"
+                      style={{ width: 22, height: 22, flex: "none" }}
+                      title="Add subtask"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAddingSubtaskTo({ id: r.taskId, name: r.name });
+                      }}
+                    >
+                      <PlusIcon size={11} />
+                    </button>
+                  )}
                 </div>
                 <div style={{ position: "relative", height: 12, marginLeft: mpad }}>
                   <div
@@ -194,6 +209,15 @@ export function MobileBoard({
       </div>
       <NewTaskModal opened={modalOpen} boardId={currentBoardId} owners={owners} onClose={() => setModalOpen(false)} />
       <ImportJiraModal opened={importOpen} boardId={currentBoardId} onClose={() => setImportOpen(false)} />
+      {addingSubtaskTo && (
+        <NewSubtaskModal
+          key={addingSubtaskTo.id}
+          taskId={addingSubtaskTo.id}
+          taskName={addingSubtaskTo.name}
+          owners={owners}
+          onClose={() => setAddingSubtaskTo(null)}
+        />
+      )}
     </div>
   );
 }
